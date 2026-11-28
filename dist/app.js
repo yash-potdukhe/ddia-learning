@@ -19,7 +19,10 @@ let reviewId = null;
 let revealed = false;
 
 function freshLab() {
-  return { scenario:0, step:-1, prediction:null, submitted:false, check:null, checked:false };
+  return {
+    scenario:0, step:-1, prediction:null, submitted:false, check:null, checked:false,
+    replica: replication.start(), replicaView: 'sandbox', replicaAnswers: {}, replicaScored: false
+  };
 }
 
 function save() {
@@ -73,11 +76,12 @@ function heading(title, subtitle, label, tag = '') {
     '</div><h1>' + title + '</h1><p>' + subtitle + '</p></div>' + (tag ? '<span class="pill">' + tag + '</span>' : '') + '</div>';
 }
 
-function choice(text, index, selected, action, submitted, correct, showOutcome = submitted) {
+function choice(text, index, selected, action, submitted, correct, showOutcome = submitted, groupId = null) {
   const wasSelected = selected === index;
   const outcome = wasSelected && showOutcome ? (index === correct ? ' good' : ' bad') : '';
   return '<button class="choice' + outcome + '" data-action="' + action + '" data-value="' + index +
-    '" aria-pressed="' + wasSelected + '"' + (submitted ? ' disabled' : '') + '><span class="letter" aria-hidden="true">' +
+    '"' + (groupId === null ? '' : ' data-id="' + groupId + '"') + ' aria-pressed="' + wasSelected +
+    '"' + (submitted ? ' disabled' : '') + '><span class="letter" aria-hidden="true">' +
     'ABC'[index] + '</span>' + escapeHtml(text) + '</button>';
 }
 
@@ -159,12 +163,22 @@ function teachBack() {
     '</div>' + (!item.complete && !item.passed ? '<p class="saved-note">Pass the concept check to complete this lab.</p>' : '') + '</section>';
 }
 
+function experimentView() {
+  if (active.id !== 'replication') return workbench();
+  if (lab.replicaView === 'challenge') return replicationChallengeView();
+  if (lab.replicaView === 'guided') {
+    return '<div class="replica-example">' + replicationButton('sandbox', 'Back to sandbox', true, 'text-button') +
+      '</div>' + workbench();
+  }
+  return replicationWorkbench();
+}
+
 function labView() {
   return '<div class="crumb"><button data-view="path">Learning path</button><span aria-hidden="true">/</span><b>' + groups[active.group] +
-    '</b></div>' + heading(active.title,active.subtitle,'DDIA PRACTICE LAB','~6 MIN') +
+    '</b></div>' + heading(active.title,active.subtitle,'DDIA PRACTICE LAB',active.id === 'replication' ? 'CHAPTER 6' : '~6 MIN') +
     '<nav class="stagebar" aria-label="Lesson stages">' + stages.map((label,index) => '<button data-action="stage" data-value="' + index + '"' +
       (stage === index ? ' aria-current="step"' : '') + '><span>' + String(index + 1).padStart(2,'0') + '</span>' + label + '</button>').join('') +
-    '</nav>' + [workbench, explanation, check, teachBack][stage]();
+    '</nav>' + [experimentView, explanation, check, teachBack][stage]();
 }
 
 function pathView() {
@@ -235,6 +249,10 @@ document.addEventListener('click', event => {
   if (action === 'stage') {
     stage = Number(value);
     render('[data-action="stage"][data-value="' + value + '"]');
+    return;
+  }
+  if (action.startsWith('replica-')) {
+    if (active.id === 'replication' && stage === 0) handleReplicationAction(action.slice(8), value, id);
     return;
   }
   const events = active.scenarios[lab.scenario][2];
