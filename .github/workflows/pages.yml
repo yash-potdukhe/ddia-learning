@@ -27,7 +27,8 @@ jobs:
           node --check dist/app.js
           node --check dist/lessons.js
           node --check dist/replication-view.js
-          node --test tests/replication.test.cjs
+          node --check dist/quorum-view.js
+          node --test tests/*.test.cjs
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5.0.0
         with:

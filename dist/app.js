@@ -1,6 +1,7 @@
 const main = document.querySelector('#main');
 const storageKey = 'systems-lab-progress-v1';
 const day = 86_400_000;
+const reviewTopics = [...lessons, quorumReview];
 const stages = ['Experiment', 'Understand', 'Check', 'Teach back'];
 const checkOrders = [[1,0,2],[0,2,1],[2,1,0]];
 let canSave = true;
@@ -21,7 +22,8 @@ let revealed = false;
 function freshLab() {
   return {
     scenario:0, step:-1, prediction:null, submitted:false, check:null, checked:false,
-    replica: replication.start(), replicaView: 'sandbox', replicaAnswers: {}, replicaScored: false
+    replica: replication.start(), replicaView: 'sandbox', replicaAnswers: {}, replicaScored: false,
+    quorumState: quorum.start(), quorumPage: 'explore', quorumAnswers: {}, quorumScored: false
   };
 }
 
@@ -44,8 +46,8 @@ function completed() {
   return lessons.filter(lesson => progress.records[lesson.id]?.complete).length;
 }
 
-function dueLessons() {
-  return lessons.filter(lesson => {
+function dueReviews() {
+  return reviewTopics.filter(lesson => {
     const item = progress.records[lesson.id];
     return item?.complete && item.due <= Date.now();
   });
@@ -56,7 +58,7 @@ function updateChrome() {
   document.querySelector('#rail-count').textContent = count + ' of ' + lessons.length + ' labs completed';
   document.querySelector('#rail-caption').textContent = 'Progress on this browser';
   document.querySelector('#meter-fill').style.width = (100 * count / lessons.length) + '%';
-  document.querySelector('#due').textContent = dueLessons().length || '';
+  document.querySelector('#due').textContent = dueReviews().length || '';
   document.querySelector('#storage-status').innerHTML = canSave ? '<i></i> Progress saved here' : 'Progress lasts this session';
   for (const button of document.querySelectorAll('.tabs [data-view]')) {
     if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
@@ -174,10 +176,18 @@ function experimentView() {
 }
 
 function labView() {
-  return '<div class="crumb"><button data-view="path">Learning path</button><span aria-hidden="true">/</span><b>' + groups[active.group] +
-    '</b></div>' + heading(active.title,active.subtitle,'DDIA PRACTICE LAB',active.id === 'replication' ? 'CHAPTER 6' : '~6 MIN') +
-    '<nav class="stagebar" aria-label="Lesson stages">' + stages.map((label,index) => '<button data-action="stage" data-value="' + index + '"' +
-      (stage === index ? ' aria-current="step"' : '') + '><span>' + String(index + 1).padStart(2,'0') + '</span>' + label + '</button>').join('') +
+  const replicationLesson = active.id === 'replication';
+  const isQuorum = replicationLesson && lab.replicaView === 'quorum';
+  const topics = replicationLesson ? '<nav class="quorum-tabs quorum-topics" aria-label="Chapter 6 topics">' +
+    '<button class="secondary" data-action="replica-sandbox"' + (isQuorum ? '' : ' aria-current="page"') + '>Single leader</button>' +
+    '<button class="secondary" data-action="quorum-open"' + (isQuorum ? ' aria-current="page"' : '') + '>Leaderless quorums</button></nav>' : '';
+  const header = '<div class="crumb"><button data-view="path">Learning path</button><span aria-hidden="true">/</span><b>' +
+    groups[active.group] + '</b></div>' + heading(active.title, active.subtitle, 'DDIA PRACTICE LAB', replicationLesson ? 'CHAPTER 6' : '~6 MIN');
+  if (isQuorum) return header + topics + quorumView();
+
+  return header + topics + '<nav class="stagebar" aria-label="Lesson stages">' + stages.map((label,index) =>
+    '<button data-action="stage" data-value="' + index + '"' + (stage === index ? ' aria-current="step"' : '') +
+    '><span>' + String(index + 1).padStart(2,'0') + '</span>' + label + '</button>').join('') +
     '</nav>' + [experimentView, explanation, check, teachBack][stage]();
 }
 
@@ -195,16 +205,16 @@ function formatDate(timestamp) {
 
 function reviewView() {
   const header = heading('Review','Retrieve each idea from memory. Revisit it sooner when it feels shaky.','RETRIEVAL PRACTICE');
-  const lesson = lessons.find(item => item.id === reviewId);
+  const lesson = reviewTopics.find(item => item.id === reviewId);
   if (lesson) {
     return header + '<section class="card article"><span class="eyebrow">' + lesson.title.toUpperCase() +
       '</span><h2>' + escapeHtml(lesson.recall) + '</h2><p>Say the answer out loud, then compare.</p>' +
       (revealed ? '<p class="feedback">' + escapeHtml(lesson.why) + '</p><div class="actions"><button class="secondary" data-action="rate" data-value="0">Needs practice</button><button class="primary" data-action="rate" data-value="1">Got it</button></div>' :
       '<button class="primary" data-action="reveal">Reveal explanation</button>') + '</section>';
   }
-  const finished = lessons.filter(item => progress.records[item.id]?.complete)
+  const finished = reviewTopics.filter(item => progress.records[item.id]?.complete)
     .sort((a,b) => progress.records[a.id].due - progress.records[b.id].due);
-  return header + '<section class="card article"><h2>' + dueLessons().length + ' due now</h2><p>' +
+  return header + '<section class="card article"><h2>' + dueReviews().length + ' due now</h2><p>' +
     (finished.length ? 'You can practice any completed lab early.' : 'Complete a lab to add it here. The first review is scheduled for tomorrow.') +
     '</p>' + (finished.length ? finished.map(item => '<div class="review-item"><div><strong>' + item.title +
       '</strong><small>' + (progress.records[item.id].due <= Date.now() ? 'Due now' : 'Next review ' + formatDate(progress.records[item.id].due)) +
@@ -251,8 +261,12 @@ document.addEventListener('click', event => {
     render('[data-action="stage"][data-value="' + value + '"]');
     return;
   }
+  if (action.startsWith('quorum-')) {
+    if (active.id === 'replication' && (stage === 0 || action === 'quorum-open')) handleQuorumAction(action.slice(7), value, id);
+    return;
+  }
   if (action.startsWith('replica-')) {
-    if (active.id === 'replication' && stage === 0) handleReplicationAction(action.slice(8), value, id);
+    if (active.id === 'replication' && (stage === 0 || action === 'replica-sandbox')) handleReplicationAction(action.slice(8), value, id);
     return;
   }
   const events = active.scenarios[lab.scenario][2];
@@ -302,6 +316,11 @@ document.addEventListener('click', event => {
 });
 
 main.addEventListener('input', event => {
+  if (event.target.id === 'quorum-notes') {
+    record(quorumReview.id).note = event.target.value;
+    save();
+    return;
+  }
   if (event.target.id !== 'notes') return;
   const item = record();
   item.note = event.target.value;
