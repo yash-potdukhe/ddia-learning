@@ -75,6 +75,7 @@ function handleReplicationAction(action, value, id) {
     case 'sandbox':
     case 'guided':
     case 'challenge':
+      stage = 0;
       lab.replicaView = action;
       navigate();
       return;
