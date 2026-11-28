@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn data systems through interactive experiments, guided explanations, and retrieval practice.">
+<title>Systems Lab — A hands-on DDIA companion</title>
+<link rel="stylesheet" href="style.css">
+<script src="lessons.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header class="top">
+  <div class="brand"><button class="brandmark" data-view="lab" aria-label="Open current lab"><i></i><i></i><i></i></button><div><strong>Systems Lab</strong><span>A hands-on DDIA companion</span></div></div>
+  <nav class="tabs" aria-label="Workspace"><button data-view="lab">Lab</button><button data-view="path">Learning path</button><button data-view="review">Review <span id="due"></span></button></nav>
+  <span class="saved" id="storage-status"><i></i> Progress saved here</span>
+</header>
+<div class="shell">
+  <aside class="rail" aria-label="Course navigation">
+    <div class="rail-top"><span class="eyebrow">YOUR LEARNING PATH</span><strong id="rail-count"></strong><div class="meter"><span id="meter-fill"></span></div><span id="rail-caption"></span></div>
+    <div id="rail-items"></div>
+    <div class="rail-foot"><a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/" target="_blank" rel="noopener">DDIA · Book reference</a></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<noscript>Enable JavaScript to run the experiments and save your progress.</noscript>
+</body>
+</html>
