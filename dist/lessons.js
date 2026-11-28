@@ -88,7 +88,7 @@ const lessons = [
  recall:'Explain how a message can decode correctly and still break an old consumer.'
 },
 {
- id:'replication', group:1,title:'Replication lag',subtitle:'Write to one node. Read from another. See what happens in between.',chapter:6,
+ id:'replication', group:1,title:'Replication & failover',subtitle:'Book a seat, delay replication, and see which writes survive failover.',chapter:6,
  nodes:['Client','Leader','Follower'], setup:'Both replicas show 12 seats. A booking writes 11 to the leader. The leader acknowledges the write, but its replication message is still in flight.',
  question:'If the client reads from the follower now, how many seats does it see?',options:['11 seats','12 seats','The request times out'],correct:1,
  scenarios:[['Asynchronous follower','The client can read while replication is in flight.',[

@@ -15,3 +15,10 @@ main{width:100%;max-width:1260px;padding:34px clamp(24px,4vw,64px) 68px;margin:a
   .choices{margin:8px 0}.choice{min-height:36px}
   .diagram{min-height:164px;padding-top:17px;padding-bottom:17px}
 }
+
+.replica-nodes{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:25px 20px;background:radial-gradient(ellipse at 50% 40%,#60428b55,transparent 72%),radial-gradient(#ffffff29 1px,transparent 1px);background-size:auto,15px 15px}
+.replica-node{display:grid;gap:4px;text-align:center;padding:13px 5px;background:#2a203d;border:1px solid #655482;border-radius:10px;min-width:0}
+.replica-node span{color:#dec8fc;font-size:13px}.replica-node strong{font-size:18px}.replica-node code{color:var(--mint);font:12px/1.4 var(--mono)}.replica-offline code{color:#ffd0cf}.replica-link{color:#d0adff;font:20px var(--mono)}
+.replica-controls h2{margin-top:0}.replica-modes{display:inline-flex;gap:4px;padding:3px;background:#f0ebf4;border-radius:8px;margin:3px 0 9px}.replica-modes button{border:1px solid transparent;border-radius:6px;background:transparent;color:var(--purple-dark);padding:5px 12px;font-weight:700;font-size:14px}.replica-modes button[aria-pressed=true]{background:var(--white);border-color:#d8c9e8}
+.replica-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.replica-buttons button{line-height:1.15}.replica-controls>.text-button{margin:10px 0 0}.replica-ledger{margin-top:18px;max-width:none}.replica-ledger h2{margin-top:0}.replica-ledger details:last-child{margin-bottom:0}.replica-ledger details p{margin-bottom:0}.replica-ledger ol{margin-bottom:0;padding-left:23px}.replica-table table{width:100%;border-collapse:collapse;text-align:left}.replica-table :is(th,td){padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px}.replica-table th:first-child{padding-left:0}.replica-example{margin:11px 0}.replica-question{border-top:1px solid var(--line);margin-top:18px}.replica-question h3{margin-top:14px}.replica-question p{margin-bottom:8px}.replica-challenge .choices{max-width:530px}
+@media(max-width:640px){.replica-nodes{gap:10px;padding:17px 11px}.replica-controls{order:0}}

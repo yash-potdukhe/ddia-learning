@@ -6,7 +6,7 @@ Learn the ideas in *Designing Data-Intensive Applications* by running small expe
 
 ## Start learning
 
-- **Start with replication lag.** Book a seat on the leader, read from the follower, and compare what each node sees.
+- **Start with replication and failover.** Book a seat, delay a replication message, and see which writes survive a leadership change.
 - **Pick any of the 14 labs.** The learning path covers storage, distributed systems, data pipelines, and responsible design.
 - **Use Review after completing a lab.** The app schedules a recall prompt and adjusts the next review based on your self-rating.
 
