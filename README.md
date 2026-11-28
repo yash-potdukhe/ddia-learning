@@ -2,7 +2,7 @@
 
 Learn the ideas in *Designing Data-Intensive Applications* by running small experiments. Predict what will happen, step through the system, and explain why it behaved that way.
 
-[Open Systems Lab](https://yash-potdukhe.github.io/systems-lab-site/)
+[Open Systems Lab](https://yash-potdukhe.github.io/ddia-learning/)
 
 ## Start learning
 
